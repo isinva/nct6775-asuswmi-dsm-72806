@@ -1,0 +1,29 @@
+  - name: Install deps
+    run: |
+      sudo apt-get update
+      sudo apt-get install -y build-essential bc bison flex libncurses5-dev libelf-dev wget curl xz-utils cpio jq git
+
+  - name: Fetch Synology toolchain and headers
+    run: |
+      mkdir -p toolchain work
+      cd toolchain
+      # Ссылки на toolchain/headers для epyc7002 DSM 7.2.2‑72806 укажем в README; здесь ожидаются переменные:
+      echo "Please replace with real URLs in README"
+      exit 1
+
+  - name: Build modules
+    run: |
+      bash scripts/build.sh
+
+  - name: Pack artifacts
+    if: always()
+    run: |
+      mkdir -p out
+      tar czf out/nct6775_asuswmi_72806.tgz package kmod
+      sha256sum out/nct6775_asuswmi_72806.tgz > out/checksums.txt
+
+  - name: Upload artifact
+    uses: actions/upload-artifact@v4
+    with:
+      name: nct6775_asuswmi_72806
+      path: out/
